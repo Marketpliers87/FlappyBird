@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace FlappyBird
 {
@@ -16,10 +17,22 @@ namespace FlappyBird
     /// </summary>
     public partial class MainWindow : Window
     {
+
+        private double birdY = 150;
+        private double velocity = 0;
+        private double gravity = 0.4;
+        private double jumpForce = -7;
+        private bool isPlaying = false;
+        private DispatcherTimer gameTimer;
+
         public MainWindow()
         {
             InitializeComponent();
             CreateBackground();
+
+            gameTimer = new DispatcherTimer();
+            gameTimer.Interval = TimeSpan.FromMilliseconds(20);
+            gameTimer.Tick += GameLoop;
         }
 
         private void CreateBackground()
@@ -62,6 +75,14 @@ namespace FlappyBird
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
 
+        }
+
+        private void GameLoop(object sender, EventArgs e)
+        {
+            velocity += gravity;
+            birdY += velocity;
+
+            Canvas.SetTop(birdImage, birdY);
         }
     }
 }
