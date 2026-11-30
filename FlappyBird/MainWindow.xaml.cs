@@ -69,12 +69,17 @@ namespace FlappyBird
 
         private void start_Click(object sender, RoutedEventArgs e)
         {
-
+            isPlaying = true;
+            gameTimer.Start();
+            this.Focus();
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
-
+            if (e.Key == Key.Space && isPlaying)
+            {
+                velocity = jumpForce;
+            }
         }
 
         private void GameLoop(object sender, EventArgs e)
