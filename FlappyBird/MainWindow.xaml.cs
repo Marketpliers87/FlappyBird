@@ -46,10 +46,24 @@ namespace FlappyBird
         private DispatcherTimer gameTimer;
         private int currentScore = 0;
 
+        private List<Rectangle> raindrops = new List<Rectangle>();
+        private Random rainRandom = new Random();
+
+        private double rainSpeed = 7;
+        private double normalJumpForce = -7;
+        private double rainJumpForce = -4.5;
+
+        private bool isRaining = false;
+        private int rainCounter = 0;
+        private int rainDuration = 500;
+
+
+
         public MainWindow()
         {
             InitializeComponent();
             CreateBackground();
+            CreateRain();
 
             gameTimer = new DispatcherTimer();
             gameTimer.Interval = TimeSpan.FromMilliseconds(20);
@@ -95,7 +109,6 @@ namespace FlappyBird
 
         private void start_Click(object sender, RoutedEventArgs e)
         {
-
             currentScore = 0;
             score.Text = "Score: 0";
 
@@ -113,6 +126,7 @@ namespace FlappyBird
             map.Focus();
 
             ClearPipes();
+            StopRain();
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -142,6 +156,23 @@ namespace FlappyBird
                 Canvas.SetLeft(cityLayer, backgroundX);
             }
 
+            // Rain
+            if (isRaining)
+            {
+                RainMovement();
+
+                rainCounter++;
+
+                if (rainCounter >= rainDuration)
+                {
+                    StopRain();
+                }
+            }
+            else if (rainRandom.Next(0, 200) == 1)
+            {
+                StartRain();
+            }
+
             if (CheckCollision())
             {
                 GameOver();
@@ -150,7 +181,6 @@ namespace FlappyBird
 
             PipeMovement();
         }
-
         private void GameOver()
         {
             isPlaying = false;
@@ -284,6 +314,74 @@ namespace FlappyBird
             }
 
             pipes.Clear();
+        }
+
+
+
+
+        private void CreateRain()
+        {
+            for (int i = 0; i < 50; i++)
+            {
+                Rectangle raindrop = new Rectangle();
+
+                raindrop.Width = 2;
+                raindrop.Height = 12;
+                raindrop.Fill = Brushes.LightBlue;
+
+                Canvas.SetLeft(raindrop, rainRandom.Next(0, 900));
+                Canvas.SetTop(raindrop, rainRandom.Next(0, 500));
+
+                raindrop.Visibility = Visibility.Collapsed;
+
+                map.Children.Add(raindrop);
+                Panel.SetZIndex(raindrop, 10);
+
+                raindrops.Add(raindrop);
+            }
+        }
+
+        private void RainMovement()
+        {
+            foreach (Rectangle raindrop in raindrops)
+            {
+                double y = Canvas.GetTop(raindrop);
+
+                y += rainSpeed;
+
+                if (y > map.ActualHeight)
+                {
+                    y = -15;
+                    Canvas.SetLeft(raindrop, rainRandom.Next(0, 900));
+                }
+
+                Canvas.SetTop(raindrop, y);
+            }
+        }
+
+        private void StartRain()
+        {
+            isRaining = true;
+            rainCounter = 0;
+
+            jumpForce = rainJumpForce;
+
+            foreach (Rectangle raindrop in raindrops)
+            {
+                raindrop.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void StopRain()
+        {
+            isRaining = false;
+
+            jumpForce = normalJumpForce;
+
+            foreach (Rectangle raindrop in raindrops)
+            {
+                raindrop.Visibility = Visibility.Collapsed;
+            }
         }
     }
 }
