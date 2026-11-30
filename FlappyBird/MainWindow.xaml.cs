@@ -57,6 +57,10 @@ namespace FlappyBird
         private int rainCounter = 0;
         private int rainDuration = 500;
 
+        private Rectangle fog;
+        private bool isFoggy = false;
+        private int fogCounter = 0;
+        private int fogDuration = 400;
 
 
         public MainWindow()
@@ -64,6 +68,7 @@ namespace FlappyBird
             InitializeComponent();
             CreateBackground();
             CreateRain();
+            CreateFog();
 
             gameTimer = new DispatcherTimer();
             gameTimer.Interval = TimeSpan.FromMilliseconds(20);
@@ -156,7 +161,6 @@ namespace FlappyBird
                 Canvas.SetLeft(cityLayer, backgroundX);
             }
 
-            // Rain
             if (isRaining)
             {
                 RainMovement();
@@ -172,11 +176,31 @@ namespace FlappyBird
             {
                 StartRain();
             }
-
             if (CheckCollision())
             {
                 GameOver();
                 return;
+            }
+
+
+            if (isFoggy)
+            {
+                fogCounter++;
+
+                if (fogCounter >= fogDuration)
+                {
+                    StopFog();
+                }
+            }
+            if (!isFoggy && rainRandom.Next(0, 1500) == 1)
+            {
+                StartFog();
+            }
+
+            if (isFoggy)
+            {
+                map.Children.Remove(fog);
+                map.Children.Add(fog);
             }
 
             PipeMovement();
@@ -382,6 +406,39 @@ namespace FlappyBird
             {
                 raindrop.Visibility = Visibility.Collapsed;
             }
+        }
+
+        private void CreateFog()
+        {
+            fog = new Rectangle();
+
+            fog.Width = 900;
+            fog.Height = 500;
+
+            fog.Fill = new SolidColorBrush(Color.FromArgb(120, 200, 200, 200));
+
+            Canvas.SetLeft(fog, 0);
+            Canvas.SetTop(fog, 0);
+
+            fog.Visibility = Visibility.Collapsed;
+
+            map.Children.Remove(fog);
+            map.Children.Add(fog);
+        }
+
+        private void StartFog()
+        {
+            isFoggy = true;
+            fogCounter = 0;
+
+            fog.Visibility = Visibility.Visible;
+        }
+
+        private void StopFog()
+        {
+            isFoggy = false;
+
+            fog.Visibility = Visibility.Collapsed;
         }
     }
 }
