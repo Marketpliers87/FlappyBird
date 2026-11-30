@@ -105,7 +105,9 @@ namespace FlappyBird
             isPlaying = true;
             start.Content = "Restart";
             gameTimer.Start();
-            this.Focus();
+            map.Focus();
+
+            ClearPipes();
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -138,6 +140,7 @@ namespace FlappyBird
             if (CheckCollision())
             {
                 GameOver();
+                return;
             }
 
             PipeMovement();
@@ -234,6 +237,17 @@ namespace FlappyBird
             {
                 PipeCreate();
             }
+        }
+
+        private void ClearPipes()
+        {
+            foreach (Pipes pipe in pipes)
+            {
+                map.Children.Remove(pipe.topPipe);
+                map.Children.Remove(pipe.botPipe);
+            }
+
+            pipes.Clear();
         }
     }
 }
