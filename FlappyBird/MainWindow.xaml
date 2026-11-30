@@ -21,7 +21,7 @@
             </Grid.ColumnDefinitions>
 
             <Button x:Name="start" Content="Start" Click="start_Click" Grid.Column="0" FontSize="18" Margin="15,12,15,13"/>
-            <TextBlock x:Name="score" Text="Score: 0" FontSize="25" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1" FontWeight="Bold" Height="33" Width="92"/>
+            <TextBlock x:Name="score" Text="Score: 0" FontSize="25" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1" FontWeight="Bold" Height="33" Width="200"/>
             <CheckBox x:Name="Mbackground" Content="Moving background" IsChecked="True" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="2" FontSize="20" Height="25" Width="202"/>
         </Grid>
 
