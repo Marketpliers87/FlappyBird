@@ -29,7 +29,7 @@ namespace FlappyBird
     {
         private List<Pipes> pipes = new List<Pipes>();
 
-        private double pipeSpeed = 3;
+        private double pipeSpeed = 4;
         private Random random = new Random();
         private double pipeWidth = 65;
         private double pipeGap = 160;
@@ -44,6 +44,7 @@ namespace FlappyBird
         private double jumpForce = -7;
         private bool isPlaying = false;
         private DispatcherTimer gameTimer;
+        private int currentScore = 0;
 
         public MainWindow()
         {
@@ -94,6 +95,10 @@ namespace FlappyBird
 
         private void start_Click(object sender, RoutedEventArgs e)
         {
+
+            currentScore = 0;
+            score.Text = "Score: 0";
+
             birdY = 150;
             velocity = 0;
             Canvas.SetTop(birdImage, birdY);
@@ -157,20 +162,43 @@ namespace FlappyBird
 
         private bool CheckCollision()
         {
-            if (birdY + birdImage.Height >= 500)
+            Rect birdRect = new Rect(
+                Canvas.GetLeft(birdImage) + 25,
+                Canvas.GetTop(birdImage) + 25,
+                birdImage.Width - 50,
+                birdImage.Height - 50
+            );
+
+            foreach (Pipes pipe in pipes)
             {
-                return true;
+                Rect topRect = new Rect(
+                    pipe.X + 10,
+                    Canvas.GetTop(pipe.topPipe) + 5,
+                    pipeWidth - 20,
+                    pipe.topPipe.Height - 10
+                );
+                Rect bottomRect = new Rect(
+                    pipe.X + 10,
+                    Canvas.GetTop(pipe.botPipe) + 5,
+                    pipeWidth - 20,
+                    pipe.botPipe.Height - 10
+                );
+
+                if (birdRect.IntersectsWith(topRect) ||
+                    birdRect.IntersectsWith(bottomRect))
+                {
+                    return true;
+                }
             }
 
-            else if (birdY < 0)
+            if (birdRect.Top <= 0)
             {
                 return true;
             }
-            else if (birdY > map.ActualHeight)
+            if (birdRect.Bottom >= 500)
             {
                 return true;
             }
-
             return false;
         }
 
@@ -214,8 +242,16 @@ namespace FlappyBird
             foreach (Pipes pipe in pipes)
             {
                 pipe.X -= pipeSpeed;
+
                 Canvas.SetLeft(pipe.topPipe, pipe.X);
                 Canvas.SetLeft(pipe.botPipe, pipe.X);
+
+                if (!pipe.scored && pipe.X + pipeWidth < Canvas.GetLeft(birdImage))
+                {
+                    currentScore++;
+                    score.Text = "Score: " + currentScore;
+                    pipe.scored = true;
+                }
             }
 
             for (int i = pipes.Count - 1; i >= 0; i--)
