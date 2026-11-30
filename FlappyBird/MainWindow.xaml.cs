@@ -15,9 +15,21 @@ namespace FlappyBird
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
+    /// 
+    public class Pipe
+    {
+        public Rectangle topPipe;
+        public Rectangle botPipe;
+        public double X;
+
+        public bool scored = false;
+    }
     public partial class MainWindow : Window
     {
+        private Canvas cityLayer;
 
+        private double backgroundX = 0;
+        private double backgroundSpeed = 1;
         private double birdY = 150;
         private double velocity = 0;
         private double gravity = 0.4;
@@ -35,9 +47,14 @@ namespace FlappyBird
             gameTimer.Tick += GameLoop;
         }
 
+
         private void CreateBackground()
         {
             map.Background = Brushes.LightSkyBlue;
+            cityLayer = new Canvas();
+            cityLayer.Width = 1800;
+            cityLayer.Height = 500;
+
             Random rnd = new Random();
 
             for (int i = 0; i < 20; i++)
@@ -51,7 +68,7 @@ namespace FlappyBird
                 Canvas.SetLeft(topbuilding, i * 55);
                 Canvas.SetTop(topbuilding, 500 - topbuilding.Height);
 
-                map.Children.Insert(0, topbuilding);
+                cityLayer.Children.Add(topbuilding);
             }
 
             Rectangle botbuilding = new Rectangle();
@@ -63,13 +80,24 @@ namespace FlappyBird
             Canvas.SetLeft(botbuilding, 0);
             Canvas.SetTop(botbuilding, 500);
 
-            map.Children.Insert(0, botbuilding);
+            cityLayer.Children.Add(botbuilding);
+            map.Children.Insert(0, cityLayer);
         }
+
 
 
         private void start_Click(object sender, RoutedEventArgs e)
         {
+            birdY = 150;
+            velocity = 0;
+            Canvas.SetTop(birdImage, birdY);
+
+            backgroundX = 0;
+            Canvas.SetLeft(cityLayer, 0);
+            txtGameOver.Visibility = Visibility.Collapsed;
+
             isPlaying = true;
+            start.Content = "Restart";
             gameTimer.Start();
             this.Focus();
         }
@@ -88,6 +116,52 @@ namespace FlappyBird
             birdY += velocity;
 
             Canvas.SetTop(birdImage, birdY);
+
+            if (Mbackground.IsChecked == true)
+            {
+                backgroundX -= backgroundSpeed;
+
+                if (backgroundX <= -900)
+                {
+                    backgroundX = 0;
+                }
+
+                Canvas.SetLeft(cityLayer, backgroundX);
+            }
+
+            if (CheckCollision())
+            {
+                GameOver();
+            }
+        }
+
+
+        private void GameOver()
+        {
+            isPlaying = false;
+            gameTimer.Stop();
+
+            txtGameOver.Visibility = Visibility.Visible;
+            start.Content = "Restart";
+        }
+
+        private bool CheckCollision()
+        {
+            if (birdY + birdImage.Height >= 500)
+            {
+                return true;
+            }
+
+            else if (birdY < 0)
+            {
+                return true;
+            }
+            else if (birdY > map.ActualHeight)
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }
