@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Collections.Generic;
 
 namespace FlappyBird
 {
@@ -16,7 +17,7 @@ namespace FlappyBird
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     /// 
-    public class Pipe
+    public class Pipes
     {
         public Rectangle topPipe;
         public Rectangle botPipe;
@@ -26,8 +27,15 @@ namespace FlappyBird
     }
     public partial class MainWindow : Window
     {
-        private Canvas cityLayer;
+        private List<Pipes> pipes = new List<Pipes>();
 
+        private double pipeSpeed = 3;
+        private Random random = new Random();
+        private double pipeWidth = 65;
+        private double pipeGap = 160;
+        private double lastPipeX = 0;
+
+        private Canvas cityLayer;
         private double backgroundX = 0;
         private double backgroundSpeed = 1;
         private double birdY = 150;
@@ -84,8 +92,6 @@ namespace FlappyBird
             map.Children.Insert(0, cityLayer);
         }
 
-
-
         private void start_Click(object sender, RoutedEventArgs e)
         {
             birdY = 150;
@@ -133,8 +139,9 @@ namespace FlappyBird
             {
                 GameOver();
             }
-        }
 
+            PipeMovement();
+        }
 
         private void GameOver()
         {
@@ -162,6 +169,71 @@ namespace FlappyBird
             }
 
             return false;
+        }
+
+        private void PipeCreate ()
+        {
+            double canvasHeight = map.ActualHeight;
+            double gapPosition = random.Next(100, 300);
+
+            Rectangle top = new Rectangle();
+            top.Width = pipeWidth;
+            top.Height = gapPosition;
+            top.Fill = Brushes.Green;
+
+            Rectangle bottom = new Rectangle();
+
+            bottom.Width = pipeWidth;
+            bottom.Height = canvasHeight - gapPosition - pipeGap;
+            bottom.Fill = Brushes.Green;
+
+            double pipeX = map.ActualWidth;
+
+            Canvas.SetLeft(top, pipeX);
+            Canvas.SetTop(top, 0);
+            Canvas.SetLeft(bottom, pipeX);
+            Canvas.SetTop(bottom, gapPosition + pipeGap);
+
+            map.Children.Add(top);
+            map.Children.Add(bottom);
+
+            Pipes pair = new Pipes();
+
+            pair.topPipe = top;
+            pair.botPipe = bottom;
+            pair.X = pipeX;
+
+            pipes.Add(pair);
+        }
+
+        private void PipeMovement()
+        {
+            foreach (Pipes pipe in pipes)
+            {
+                pipe.X -= pipeSpeed;
+                Canvas.SetLeft(pipe.topPipe, pipe.X);
+                Canvas.SetLeft(pipe.botPipe, pipe.X);
+            }
+
+            for (int i = pipes.Count - 1; i >= 0; i--)
+            {
+                if (pipes[i].X < -pipeWidth)
+                {
+                    map.Children.Remove(pipes[i].topPipe);
+                    map.Children.Remove(pipes[i].botPipe);
+
+                    pipes.RemoveAt(i);
+                }
+            }
+
+            if (pipes.Count == 0)
+            {
+                PipeCreate();
+            }
+            else if (pipes[pipes.Count - 1].X < map.ActualWidth - 280)
+            {
+                PipeCreate();
+            }
         }
     }
 }
