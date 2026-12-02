@@ -351,7 +351,7 @@ namespace FlappyBird
 
                 raindrop.Width = 2;
                 raindrop.Height = 12;
-                raindrop.Fill = Brushes.LightBlue;
+                raindrop.Fill = Brushes.Blue;
 
                 Canvas.SetLeft(raindrop, rainRandom.Next(0, 900));
                 Canvas.SetTop(raindrop, rainRandom.Next(0, 500));
