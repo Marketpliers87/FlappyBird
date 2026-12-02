@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:FlappyBird"
         mc:Ignorable="d"
         Title="FlappyBird" Height="600" Width="900"
-        KeyDown="Window_KeyDown">
+        KeyDown="Window_KeyDown"
+        ResizeMode="NoResize">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="65"/>
